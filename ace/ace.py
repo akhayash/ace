@@ -72,7 +72,7 @@ class ACE:
                 curator_model, 
                 max_tokens
             )
-            print(f"✓ BulletpointAnalyzer initialized (threshold={bulletpoint_analyzer_threshold})")
+            print(f"BulletpointAnalyzer initialized (threshold={bulletpoint_analyzer_threshold})")
         else:
             self.bulletpoint_analyzer = None
         
@@ -214,7 +214,7 @@ class ACE:
         
         # Save configuration
         config_path = os.path.join(save_path, "run_config.json")
-        with open(config_path, "w") as f:
+        with open(config_path, "w", encoding="utf-8") as f:
             json.dump({
                 "task_name": task_name,
                 "mode": mode,
@@ -346,7 +346,7 @@ class ACE:
         
         # Save consolidated results
         final_results_path = os.path.join(save_path, "final_results.json")
-        with open(final_results_path, "w") as f:
+        with open(final_results_path, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=2)
         
         # Print final summary
@@ -411,7 +411,7 @@ class ACE:
 
         # Save test results
         test_results_path = os.path.join(save_path, f"{prefix}_test_results.json")
-        with open(test_results_path, "w") as f:
+        with open(test_results_path, "w", encoding="utf-8") as f:
             json.dump({
                 "test_results": test_results,
                 "error_log": test_error_log,
@@ -729,7 +729,7 @@ class ACE:
                     intermediate_path = os.path.join(
                         playbook_dir, f"epoch_{epoch}_step_{step}_playbook.txt"
                     )
-                    with open(intermediate_path, "w") as f:
+                    with open(intermediate_path, "w", encoding="utf-8") as f:
                         f.write(self.playbook)
                 
                 # Periodic evaluation
@@ -781,47 +781,47 @@ class ACE:
                         if acc > best_accuracy:
                             best_accuracy = acc
                             self.best_playbook = self.playbook
-                            print(f"🎉 New best accuracy: {best_accuracy:.3f}")
+                            print(f"New best accuracy: {best_accuracy:.3f}")
                     
                     # Save results
                     results_path = os.path.join(save_path, "train_results.json")
-                    with open(results_path, "w") as f:
+                    with open(results_path, "w", encoding="utf-8") as f:
                         json.dump({
                             "best_accuracy": best_accuracy,
                             "results": results,
                         }, f, indent=2)
                     
                     error_logs_path = os.path.join(save_path, "val_results.json")
-                    with open(error_logs_path, "w") as f:
+                    with open(error_logs_path, "w", encoding="utf-8") as f:
                         json.dump(error_logs, f, indent=2)
             
             # End of epoch - save final playbook
             epoch_playbook_path = os.path.join(
                 playbook_dir, f"epoch_{epoch}_final_playbook.txt"
             )
-            with open(epoch_playbook_path, "w") as f:
+            with open(epoch_playbook_path, "w", encoding="utf-8") as f:
                 f.write(self.playbook)
 
         # Save training results
         results_path = os.path.join(save_path, "train_results.json")
-        with open(results_path, "w") as f:
+        with open(results_path, "w", encoding="utf-8") as f:
             json.dump({
                 "best_accuracy": best_accuracy,
                 "results": results,
             }, f, indent=2)
         
         pre_train_post_train_results_path = os.path.join(save_path, "pre_train_post_train_results.json")
-        with open(pre_train_post_train_results_path, "w") as f:
+        with open(pre_train_post_train_results_path, "w", encoding="utf-8") as f:
             json.dump(pre_train_post_train_results, f, indent=2)
         
         # Save final playbook
         final_playbook_path = os.path.join(save_path, f"final_playbook.txt")
-        with open(final_playbook_path, "w") as f:
+        with open(final_playbook_path, "w", encoding="utf-8") as f:
             f.write(self.playbook)
         
         # Save best playbook
         best_playbook_path = os.path.join(save_path, f"best_playbook.txt")
-        with open(best_playbook_path, "w") as f:
+        with open(best_playbook_path, "w", encoding="utf-8") as f:
             f.write(self.best_playbook)
         
         print(f"\n{'='*60}")
@@ -1048,7 +1048,7 @@ class ACE:
                     intermediate_path = os.path.join(
                         playbook_dir, f"step_{global_step}_playbook.txt"
                     )
-                    with open(intermediate_path, "w") as f:
+                    with open(intermediate_path, "w", encoding="utf-8") as f:
                         f.write(self.playbook)
             
             # End of window - compute training accuracies for this window
@@ -1081,7 +1081,7 @@ class ACE:
             window_playbook_path = os.path.join(
                 playbook_dir, f"window_{window_idx + 1}_final_playbook.txt"
             )
-            with open(window_playbook_path, "w") as f:
+            with open(window_playbook_path, "w", encoding="utf-8") as f:
                 f.write(self.playbook)
         
         # All windows complete
@@ -1107,7 +1107,7 @@ class ACE:
 
         # Save test results
         test_results_path = os.path.join(save_path, "test_results.json")
-        with open(test_results_path, "w") as f:
+        with open(test_results_path, "w", encoding="utf-8") as f:
             json.dump({
                 "test_accuracy": final_test_accuracy,
                 "test_results": test_results,
@@ -1116,17 +1116,17 @@ class ACE:
         
         # Save training results (per window)
         train_results_path = os.path.join(save_path, "train_results.json")
-        with open(train_results_path, "w") as f:
+        with open(train_results_path, "w", encoding="utf-8") as f:
             json.dump({"train_results": train_results}, f, indent=2)
         
         # Save pre-train/post-train results
         pre_train_post_train_results_path = os.path.join(save_path, "pre_train_post_train_results.json")
-        with open(pre_train_post_train_results_path, "w") as f:
+        with open(pre_train_post_train_results_path, "w", encoding="utf-8") as f:
             json.dump(pre_train_post_train_results, f, indent=2)
         
         # Save final playbook
         final_playbook_path = os.path.join(save_path, f"final_playbook.txt")
-        with open(final_playbook_path, "w") as f:
+        with open(final_playbook_path, "w", encoding="utf-8") as f:
             f.write(self.playbook)
         
         print(f"\n{'='*60}")

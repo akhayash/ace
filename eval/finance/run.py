@@ -30,7 +30,7 @@ def parse_args():
     
     # Model configuration
     parser.add_argument("--api_provider", type=str, default="sambanova",
-                        choices=["sambanova", "together", "openai"], help="API provider")
+                        choices=["sambanova", "together", "openai", "azure_openai"], help="API provider")
     parser.add_argument("--generator_model", type=str, 
                         default="DeepSeek-V3.1",
                         help="Model for generator")
@@ -75,6 +75,14 @@ def parse_args():
     parser.add_argument("--bulletpoint_analyzer_threshold", type=float, default=0.90,
                         help="Similarity threshold for bulletpoint analyzer (0-1, default: 0.90)")
     
+    # Data size limits (for quick experiments)
+    parser.add_argument("--max_train_samples", type=int, default=None,
+                        help="Limit number of training samples (default: use all)")
+    parser.add_argument("--max_val_samples", type=int, default=None,
+                        help="Limit number of validation samples (default: use all)")
+    parser.add_argument("--max_test_samples", type=int, default=None,
+                        help="Limit number of test samples (default: use all)")
+
     # Output configuration
     parser.add_argument("--save_path", type=str, required=True,
                         help="Directory to save results")
@@ -185,7 +193,18 @@ def main():
         task_config[args.task_name],
         args.mode
     )
-        
+
+    # Truncate data if limits specified
+    if args.max_train_samples and train_samples:
+        train_samples = train_samples[:args.max_train_samples]
+        print(f"Truncated train samples to {len(train_samples)}")
+    if args.max_val_samples and val_samples:
+        val_samples = val_samples[:args.max_val_samples]
+        print(f"Truncated val samples to {len(val_samples)}")
+    if args.max_test_samples and test_samples:
+        test_samples = test_samples[:args.max_test_samples]
+        print(f"Truncated test samples to {len(test_samples)}")
+
     # Load initial playbook (or use empty if None provided)
     initial_playbook = load_initial_playbook(args.initial_playbook_path)
     if initial_playbook:

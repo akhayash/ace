@@ -253,7 +253,7 @@ def log_problematic_request(call_id, prompt, model, api_params, exception, log_d
     filename = f"empty_response_{call_id}_{timestamp}.json"
     filepath = os.path.join(problem_log_dir, filename)
     
-    with open(filepath, 'w') as f:
+    with open(filepath, 'w', encoding='utf-8') as f:
         json.dump(problem_info, f, indent=2, ensure_ascii=False)
     
     print(f"[PROBLEM LOG] Saved problematic request to: problematic_requests/{filename}")
@@ -306,6 +306,6 @@ Full Raw Curator Response:
     try:
         with open(curator_failure_log_path, 'a', encoding='utf-8') as f:
             f.write(log_entry)
-        print(f"📝 Curator failure logged to: {curator_failure_log_path}")
+        print(f"Curator failure logged to: {curator_failure_log_path}")
     except Exception as e:
-        print(f"⚠️  Failed to write curator failure log: {e}")
+        print(f"WARNING: Failed to write curator failure log: {e}")

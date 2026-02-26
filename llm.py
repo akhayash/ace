@@ -59,7 +59,7 @@ def timed_llm_call(client, api_provider, model, prompt, role, call_id, max_token
             active_client = client
 
             # Prepare API call parameters
-            if api_provider == "openai":
+            if api_provider in ("openai", "azure_openai"):
                 max_tokens_key = "max_completion_tokens"
             else:
                 max_tokens_key = "max_tokens"
@@ -145,21 +145,21 @@ def timed_llm_call(client, api_provider, model, prompt, role, call_id, max_token
             
             # Debug empty response issues
             if is_empty_response:
-                print(f"\n🚨 DEBUG: Empty response detected for {call_id}")
-                print(f"📝 Exception type: {type(e).__name__}")
-                print(f"📝 Exception message: {str(e)}")
-                print(f"📝 Using JSON mode: {use_json_mode}")
-                print(f"📝 Model: {model}")
-                print(f"📝 Prompt length: {len(prompt)}")
-                print(f"📝 Prompt preview (first 500 chars):")
+                print(f"\nDEBUG: Empty response detected for {call_id}")
+                print(f"Exception type: {type(e).__name__}")
+                print(f"Exception message: {str(e)}")
+                print(f"Using JSON mode: {use_json_mode}")
+                print(f"Model: {model}")
+                print(f"Prompt length: {len(prompt)}")
+                print(f"Prompt preview (first 500 chars):")
                 print(f"    {prompt[:500]}...")
-                print(f"📝 Full exception details: {repr(e)}")
+                print(f"Full exception details: {repr(e)}")
                 if hasattr(e, 'response'):
-                    print(f"📝 Raw response object: {e.response}")
+                    print(f"Raw response object: {e.response}")
                     if hasattr(e.response, 'text'):
-                        print(f"📝 Raw response text: {e.response.text}")
+                        print(f"Raw response text: {e.response.text}")
                     if hasattr(e.response, 'content'):
-                        print(f"📝 Raw response content: {e.response.content}")
+                        print(f"Raw response content: {e.response.content}")
                 print("-" * 60)
                 
                 # Log problematic requests for SambaNova support
@@ -175,7 +175,7 @@ def timed_llm_call(client, api_provider, model, prompt, role, call_id, max_token
                 # Check if this is a training or test call to decide behavior
                 if call_id.startswith('train_'):
                     # In training: Mark as incorrect answer (same as testing)
-                    print(f"[{role.upper()}] 🚨 Empty response in training - marking as INCORRECT for {call_id}")
+                    print(f"[{role.upper()}] Empty response in training - marking as INCORRECT for {call_id}")
                     error_time = time.time()
                     call_info = {
                         "role": role,
@@ -200,7 +200,7 @@ def timed_llm_call(client, api_provider, model, prompt, role, call_id, max_token
                 
                 elif call_id.startswith('test_'):
                     # In testing: Treat as incorrect answer
-                    print(f"[{role.upper()}] 🚨 Empty response in testing - marking as INCORRECT for {call_id}")
+                    print(f"[{role.upper()}] Empty response in testing - marking as INCORRECT for {call_id}")
                     error_time = time.time()
                     call_info = {
                         "role": role,

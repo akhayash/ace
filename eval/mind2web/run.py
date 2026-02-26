@@ -23,7 +23,7 @@ def parse_args():
 
     # Model configuration
     parser.add_argument("--api_provider", type=str, default="sambanova",
-                        choices=["sambanova", "together", "openai"], help="API provider")
+                        choices=["sambanova", "together", "openai", "azure_openai"], help="API provider")
     parser.add_argument("--generator_model", type=str,
                         default="DeepSeek-V3.1",
                         help="Model for generator")
@@ -206,7 +206,7 @@ def main():
     # (run eval_only separately with the learned playbook afterward)
     run_test_samples = test_samples
     if args.mode == "offline" and args.skip_initial_test:
-        print("⏭️  Skipping test evaluation (--skip_initial_test)\n")
+        print("Skipping test evaluation (--skip_initial_test)\n")
         print("   Run eval_only with --initial_playbook_path to test the learned playbook.\n")
         run_test_samples = None
 

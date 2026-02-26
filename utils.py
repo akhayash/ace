@@ -8,8 +8,8 @@ from dotenv import load_dotenv
 from typing import List, Dict, Any, Tuple
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# Load environment variables from .env file
-load_dotenv()
+# Load environment variables from .env file (override system env vars)
+load_dotenv(override=True)
 
 def initialize_clients(api_provider):
     """Initialize separate clients for generator, reflector, and curator"""
@@ -31,14 +31,33 @@ def initialize_clients(api_provider):
         api_key = os.getenv('OPENAI_API_KEY', '')
         if not api_key:
             raise ValueError("OpenAI api key not found in environment variables")
+    elif api_provider == "azure_openai":
+        # Use Azure OpenAI API (Azure AI Foundry) with Azure CLI auth only
+        from azure.identity import AzureCliCredential, get_bearer_token_provider
+        azure_endpoint = os.getenv('AZURE_OPENAI_ENDPOINT', '')
+        api_version = os.getenv('AZURE_OPENAI_API_VERSION', '2024-12-01-preview')
+        if not azure_endpoint:
+            raise ValueError("AZURE_OPENAI_ENDPOINT not found in environment variables")
+        
+        credential = AzureCliCredential(process_timeout=30)
+        token_provider = get_bearer_token_provider(
+            credential, "https://cognitiveservices.azure.com/.default"
+        )
+        client = openai.AzureOpenAI(
+            azure_ad_token_provider=token_provider,
+            azure_endpoint=azure_endpoint,
+            api_version=api_version
+        )
+        print(f"Using Azure OpenAI API with Azure CLI auth ({azure_endpoint})")
+        return client, client, client
     else:
-        raise ValueError((f"Invalid api_provider name: {api_provider}. Must be 'sambanova', 'together', or 'openai'"))
+        raise ValueError((f"Invalid api_provider name: {api_provider}. Must be 'sambanova', 'together', 'openai', or 'azure_openai'"))
         
     generator_client = openai.OpenAI(api_key=api_key, base_url=base_url)
     reflector_client = openai.OpenAI(api_key=api_key, base_url=base_url)
     curator_client = openai.OpenAI(api_key=api_key, base_url=base_url)
     
-    print("Using Together API for all models")
+    print(f"Using {api_provider} API for all models")
     return generator_client, reflector_client, curator_client
 
 def get_section_slug(section_name):
@@ -276,10 +295,10 @@ def evaluate_test_set(data_processor, generator, playbook, test_samples,
             "errors": results["errors"]
         }
         
-        print(f"\n📊 Final Accuracy: {accuracy:.3f} ({results['correct']}/{results['total']})")
+        print(f"\nFinal Accuracy: {accuracy:.3f} ({results['correct']}/{results['total']})")
     else:
         results = {"accuracy": 0.0, "correct": 0, "total": 0}
         error_logs = {}
-        print(f"\n📊 No valid results!")
+        print(f"\nNo valid results!")
         
     return final_results, error_logs
